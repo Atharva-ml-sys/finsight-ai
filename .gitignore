@@ -1,0 +1,17 @@
+# Secrets
+.env
+**/.env
+
+# Python
+backend/venv/
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+
+# IDE
+.vscode/
+
+# Test artifacts
+backend/test_chart.png

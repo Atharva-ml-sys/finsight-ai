@@ -1,0 +1,20 @@
+cat > .gitignore << 'EOF'
+# Secrets
+.env
+
+# Python
+venv/
+__pycache__/
+*.pyc
+.Python
+
+# OS
+.DS_Store
+
+# IDE
+.vscode/
+
+# Uploads (temp files)
+uploads/
+temp/
+EOF
