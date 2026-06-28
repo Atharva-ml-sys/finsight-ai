@@ -15,3 +15,10 @@ __pycache__/
 
 # Test artifacts
 backend/test_chart.png
+
+# Test artifacts (Phase 2)
+backend/test_earnings.pdf
+backend/alphabet_q4.pdf
+backend/test_financials.csv
+backend/*.pdf
+backend/*.csv
