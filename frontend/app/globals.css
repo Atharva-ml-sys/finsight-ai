@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+:root {
+  --bg-deep: #070b16;
+  --bg-panel: #0d1424;
+  --bg-elevated: #121b30;
+  --border-subtle: #1e2942;
+  --border-glow: #2a3a5c;
+  --text-primary: #eef2fb;
+  --text-secondary: #8b98b8;
+  --text-muted: #5a6787;
+  --signal: #4fd8c4;
+  --signal-dim: #2a9d8a;
+  --alert: #f0a94c;
+  --danger: #f0654c;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Monospace for numbers/data — financial terminal feel */
+.mono {
+  font-family: 'JetBrains Mono', 'SF Mono', 'Menlo', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ambient grid background */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(79, 216, 196, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79, 216, 196, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Glassmorphism panel */
+.glass {
+  background: rgba(13, 20, 36, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--border-glow); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--signal-dim); }
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(79, 216, 196, 0.4); }
+  70% { box-shadow: 0 0 0 12px rgba(79, 216, 196, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(79, 216, 196, 0); }
+}
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.fade-up { animation: fadeUp 0.5s ease forwards; }
+.pulse-ring { animation: pulse-ring 2s infinite; }
+.blink { animation: blink 1.4s infinite; }
+
+.shimmer {
+  background: linear-gradient(90deg, var(--bg-panel) 0%, var(--bg-elevated) 50%, var(--bg-panel) 100%);
+  background-size: 800px 100%;
+  animation: shimmer 1.6s infinite linear;
+}
+
+/* ===== Rendered report (markdown) styling ===== */
+.report-body { font-size: 14.5px; line-height: 1.75; color: var(--text-primary); }
+
+.report-body h1,
+.report-body h2,
+.report-body h3 {
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 28px 0 12px;
+  line-height: 1.3;
+}
+.report-body h1 { font-size: 24px; letter-spacing: -0.5px; }
+.report-body h2 {
+  font-size: 19px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.report-body h3 { font-size: 15px; color: var(--signal); }
+.report-body h1:first-child,
+.report-body h2:first-child { margin-top: 0; }
+
+.report-body p { margin: 12px 0; color: var(--text-secondary); }
+.report-body strong { color: var(--text-primary); font-weight: 700; }
+.report-body em { color: var(--text-secondary); }
+
+.report-body ul,
+.report-body ol { margin: 12px 0 12px 20px; color: var(--text-secondary); }
+.report-body li { margin: 6px 0; }
+
+.report-body hr {
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  margin: 24px 0;
+}
+
+/* Tables — the financial data */
+.report-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 13px;
+}
+.report-body th {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  text-align: left;
+  padding: 10px 14px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-glow);
+}
+.report-body td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.report-body tr:last-child td { border-bottom: none; }
+.report-body tbody tr:hover td { background: rgba(79, 216, 196, 0.03); }
+
+.report-body code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  background: var(--bg-elevated);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--signal);
+}
