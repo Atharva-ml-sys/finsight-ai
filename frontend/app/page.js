@@ -1,8 +1,11 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect, Fragment } from "react";
+import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import UserMenu from "./lib/UserMenu";
+import { createClient } from "./lib/supabase-browser";
 
 const API_URL = "http://127.0.0.1:8000/analyze";
 
@@ -119,6 +122,23 @@ export default function Home() {
 
   const removeFile = (name) => setFiles((prev) => prev.filter((f) => f.name !== name));
 
+  const saveAnalysis = async (fileNames, processedFiles, reportText) => {
+    try {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { error: saveError } = await supabase.from("analyses").insert({
+        user_id: user.id,
+        file_names: fileNames,
+        processed_files: processedFiles,
+        report: reportText,
+      });
+      if (saveError) console.error("Failed to save analysis:", saveError);
+    } catch (e) {
+      console.error("Failed to save analysis:", e);
+    }
+  };
+
   const analyze = async () => {
     if (files.length === 0) return;
     setLoading(true);
@@ -126,6 +146,7 @@ export default function Home() {
     setReport("");
     setProcessed([]);
 
+    const fileNames = files.map((f) => f.name);
     const formData = new FormData();
     files.forEach((f) => formData.append("files", f));
 
@@ -135,8 +156,11 @@ export default function Home() {
       if (!res.ok || data.error) {
         setError(data.error || "Analysis failed. Check the server and try again.");
       } else {
-        setReport(data.report || "");
-        setProcessed(data.processed_files || []);
+        const reportText = data.report || "";
+        const processedFiles = data.processed_files || [];
+        setReport(reportText);
+        setProcessed(processedFiles);
+        saveAnalysis(fileNames, processedFiles, reportText);
       }
     } catch (e) {
       setError("Couldn't reach the analysis server. Is the backend running on port 8000?");
@@ -179,10 +203,14 @@ export default function Home() {
               FinSight<span className="brand-ai">AI</span>
             </span>
           </div>
-          <div className="agent-indicator">
-            <span className="live-dot" />
-            <span className="agent-indicator-full">4 agents · Document / Data / Vision / Synthesis</span>
-            <span className="agent-indicator-short">4 agents online</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+            <div className="agent-indicator">
+              <span className="live-dot" />
+              <span className="agent-indicator-full">4 agents · Document / Data / Vision / Synthesis</span>
+              <span className="agent-indicator-short">4 agents online</span>
+            </div>
+            <Link href="/history" className="mono nav-link">History</Link>
+            <UserMenu />
           </div>
         </div>
       </nav>
