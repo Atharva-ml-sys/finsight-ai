@@ -2,6 +2,7 @@
 
 import { useState, useRef, useCallback, useEffect, Fragment } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import UserMenu from "./lib/UserMenu";
@@ -88,6 +89,16 @@ const PIPELINE = [
 ];
 
 export default function Home() {
+  const router = useRouter();
+
+  // Auth guard: if not logged in, go to /login (replaces the middleware).
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data }) => {
+      if (!data?.user) router.replace("/login");
+    });
+  }, [router]);
+
   const [files, setFiles] = useState([]);
   const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(false);
