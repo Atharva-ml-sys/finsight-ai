@@ -7,7 +7,7 @@ import remarkGfm from "remark-gfm";
 import UserMenu from "./lib/UserMenu";
 import { createClient } from "./lib/supabase-browser";
 
-const API_URL = "http://127.0.0.1:8000/analyze";
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000") + "/analyze";
 
 // File type → which agent handles it (for the UI badges)
 const FILE_ROUTING = {
