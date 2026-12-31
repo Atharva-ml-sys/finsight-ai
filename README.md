@@ -5,7 +5,11 @@
 FinSight AI is a full-stack, multimodal, multi-agent financial analysis platform. Upload an earnings PDF, a spreadsheet, and a chart screenshot together — a team of specialised AI agents reads each one, cross-references them, and returns a single grounded financial report.
 
 🔗 **Live app:** https://finsight-ai-59hl.onrender.com
-🔗 **Backend API:** https://finsight-ai-production-f797.up.railway.app
+🔗 **Backend API:** https://finsight-ai-1-bpt6.onrender.com
+
+![FinSight AI landing page with the agent-pipeline hero visual and a sample report preview](docs/landing.png)
+
+*The redesigned landing page*
 
 > **Note:** The frontend and backend run on free hosting tiers. If the app has been idle, the first request may take ~30–60 seconds while the servers wake up. Large PDFs can take 1–3 minutes to analyse (Groq free-tier rate limits).
 
@@ -23,14 +27,38 @@ Financial data arrives in many formats — narrative PDFs, spreadsheets full of 
 
 ---
 
+## Preview
+
+### Light & dark theme
+
+| ![Sign-up page in light mode](docs/light-mode.png) | ![Sign-up page in dark mode](docs/dark-mode.png) |
+|:---:|:---:|
+| *Light mode* | *Dark mode* |
+
+### Live agent pipeline
+
+![Agent pipeline running, with the Document agent active](docs/pipeline.png)
+
+*Live multi-agent pipeline*
+
+### Analysis report
+
+![Generated report with an executive summary, key findings table, and commentary](docs/report.png)
+
+*Generated analysis report*
+
+---
+
 ## Architecture
 
 FinSight AI is split into three independently deployed services:
+
+```
 User (browser)
        │
        ▼
 ┌──────────────────────┐        ┌───────────────────────────┐
-│   FRONTEND (Render)   │        │     BACKEND (Railway)      │
+│   FRONTEND (Render)   │        │     BACKEND (Render)       │
 │   Next.js 16          │ ─────▶ │   FastAPI + LangGraph      │
 │   Auth UI, upload,    │  files │   4-agent pipeline         │
 │   report + history    │ ◀───── │   Groq + Gemini            │
@@ -42,8 +70,10 @@ User (browser)
 │  Auth + Postgres      │
 │  Saved analyses (RLS) │
 └──────────────────────┘
-- **Frontend (Render)** — the user-facing Next.js app: login/signup, drag-and-drop upload, the live agent-pipeline loading animation, and the rendered report + history pages.
-- **Backend (Railway)** — the AI engine: a FastAPI service that parses files and runs the LangGraph multi-agent pipeline (Groq for text, Gemini for vision).
+```
+
+- **Frontend (Render)** — the user-facing Next.js app: a public landing page (`/landing`), login/signup, drag-and-drop upload, the live agent-pipeline loading animation, and the rendered report + history pages.
+- **Backend (Render)** — the AI engine: a FastAPI service that parses files and runs the LangGraph multi-agent pipeline (Groq for text, Gemini for vision).
 - **Database (Supabase)** — email authentication and a Postgres database storing each user's saved analyses, secured with Row Level Security so users only ever see their own data.
 
 ---
@@ -84,7 +114,7 @@ The Document and Data agents use **map-reduce chunking** so they can handle docu
 
 **Deployment**
 - Frontend → Render
-- Backend → Railway
+- Backend → Render
 - Database → Supabase (Mumbai region)
 
 ---
@@ -96,7 +126,10 @@ The Document and Data agents use **map-reduce chunking** so they can handle docu
 - 📊 **Grounded reports** — structured markdown with executive summaries, financial tables, and commentary.
 - 🔐 **Authentication** — email sign-up / login with protected routes.
 - 🗂️ **Saved history** — every analysis is stored privately per user (RLS-secured) and can be re-opened or deleted.
-- ✨ **Polished UI** — dark financial-terminal theme with a live agent-pipeline loading animation that visualises the real backend architecture.
+- 🌗 **Light & dark theme** — switch themes from any page; the choice persists across visits, defaults to the OS preference, and loads without a flash.
+- 🚀 **Redesigned landing page** — a public page at `/landing` with a near-black background, indigo and cyan accents, a live agent-pipeline hero visual, and a sample report preview.
+- 📖 **Readable reports** — proper bullets and numbered lists, clean tables, and clear typography.
+- ✨ **Polished UI** — one consistent design across the landing, login, sign-up, app, and history pages, with a live agent-pipeline loading animation that visualises the real backend architecture.
 
 ---
 
@@ -114,8 +147,12 @@ pip install -r requirements.txt
 ```
 
 Create backend/.env:
+
+```
 GROQ_API_KEY=your_groq_key
 GEMINI_API_KEY=your_gemini_key
+```
+
 Run it:
 
 ```bash
@@ -130,9 +167,13 @@ npm install
 ```
 
 Create frontend/.env.local:
+
+```
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_publishable_key
 NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+```
+
 Run it:
 
 ```bash
