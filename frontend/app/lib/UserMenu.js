@@ -17,23 +17,15 @@ export default function UserMenu() {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
       {email && (
-        <span className="mono" style={{ fontSize: "12px", color: "var(--text-secondary)" }}>
+        <span className="user-email" title={email}>
           {email}
         </span>
       )}
       <form action={logout}>
         <button
           type="submit"
-          className="mono"
-          style={{
-            padding: "7px 14px",
-            background: "var(--bg-elevated)",
-            border: "1px solid var(--border-glow)",
-            borderRadius: "8px",
-            color: "var(--text-primary)",
-            fontSize: "12px",
-            cursor: "pointer",
-          }}
+          className="btn-ghost btn-compact"
+          style={{ cursor: "pointer" }}
         >
           Sign out
         </button>

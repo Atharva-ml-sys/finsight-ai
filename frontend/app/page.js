@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import UserMenu from "./lib/UserMenu";
+import BrandLogo from "./lib/BrandLogo";
+import { IconDocument, IconData, IconVision, IconSynthesis } from "./lib/AgentIcons";
 import { createClient } from "./lib/supabase-browser";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000") + "/analyze";
@@ -42,37 +44,6 @@ function IconUpload() {
     </svg>
   );
 }
-function IconDocument() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />
-      <path d="M14 3v4h4" />
-      <path d="M9 13h6M9 17h6M9 9h2" />
-    </svg>
-  );
-}
-function IconData() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 20V10M12 20V4M20 20v-7" />
-    </svg>
-  );
-}
-function IconVision() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
-      <circle cx="12" cy="12" r="2.6" />
-    </svg>
-  );
-}
-function IconSynthesis() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z" />
-    </svg>
-  );
-}
 
 const FORMAT_BADGES = [
   { label: "PDF", variant: "signal" },
@@ -88,14 +59,18 @@ const PIPELINE = [
   { key: "Synthesis", variant: "core", icon: <IconSynthesis />, sub: (_rc, total) => `${total} source${total === 1 ? "" : "s"}` },
 ];
 
+// Offset between nodes in the 10s CSS loop (see .run-pipeline in globals.css).
+// The loop is cosmetic: the backend does not report per-agent progress.
+const STAGE_SECONDS = 1.8;
+
 export default function Home() {
   const router = useRouter();
 
-  // Auth guard: if not logged in, go to /login (replaces the middleware).
+  // Auth guard: if not logged in, go to /landing (replaces the middleware).
   useEffect(() => {
     const supabase = createClient();
     supabase.auth.getUser().then(({ data }) => {
-      if (!data?.user) router.replace("/login");
+      if (!data?.user) router.replace("/landing");
     });
   }, [router]);
 
@@ -194,33 +169,25 @@ export default function Home() {
   }, {});
 
   return (
-    <div className="min-h-screen grid-bg">
-      {/* Ambient glow */}
-      <div
-        style={{
-          position: "fixed", top: "-20%", left: "50%", transform: "translateX(-50%)",
-          width: "800px", height: "400px",
-          background: "radial-gradient(ellipse, rgba(79,216,196,0.08), transparent 70%)",
-          pointerEvents: "none", zIndex: 0,
-        }}
-      />
+    <div className="landing app">
+      <div className="landing-glow" />
 
       {/* ===== Top nav ===== */}
-      <nav className="nav-bar" style={{ position: "relative", zIndex: 2 }}>
+      <nav className="nav-bar">
         <div className="nav-inner">
           <div className="brand">
-            <span className="brand-mark">FS</span>
+            <BrandLogo />
             <span className="brand-word">
               FinSight<span className="brand-ai">AI</span>
             </span>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+          <div className="app-nav-actions">
             <div className="agent-indicator">
               <span className="live-dot" />
               <span className="agent-indicator-full">4 agents · Document / Data / Vision / Synthesis</span>
               <span className="agent-indicator-short">4 agents online</span>
             </div>
-            <Link href="/history" className="mono nav-link">History</Link>
+            <Link href="/history" className="nav-link">History</Link>
             <UserMenu />
           </div>
         </div>
@@ -229,22 +196,22 @@ export default function Home() {
       <main style={{ position: "relative", zIndex: 1, maxWidth: "1000px", margin: "0 auto", padding: "0 clamp(16px, 5vw, 24px)" }}>
 
         {/* ===== Header ===== */}
-        <header className="hero">
-          <div className="hero-eyebrow mono">Multi-agent financial intelligence</div>
+        <header className="app-hero">
+          <div className="landing-eyebrow">Multi-agent financial intelligence</div>
 
-          <h1 className="hero-title">
+          <h1 className="landing-headline">
             The analyst that reads<br />
-            <span className="hero-highlight">every format at once.</span>
+            <span>every format at once.</span>
           </h1>
 
-          <p className="hero-sub">
+          <p className="landing-sub">
             Drop an earnings PDF, a spreadsheet, and a chart screenshot. A team of AI agents reads each one,
             cross-references them, and returns a single grounded report.
           </p>
 
           <div className="format-row">
             {FORMAT_BADGES.map((f) => (
-              <span key={f.label} className={`format-badge mono ${f.variant}`}>
+              <span key={f.label} className={`format-badge ${f.variant}`}>
                 <span className="format-dot" />
                 {f.label}
               </span>
@@ -285,7 +252,7 @@ export default function Home() {
               <div className="dropzone-title">
                 {dragging ? "Drop to add" : "Drop files or click to browse"}
               </div>
-              <div className="dropzone-hint mono">
+              <div className="dropzone-hint">
                 PDF · CSV · XLSX · PNG · JPG
               </div>
             </div>
@@ -293,7 +260,7 @@ export default function Home() {
             {/* Selected files */}
             {files.length > 0 && (
               <div style={{ marginTop: "24px" }}>
-                <div className="mono" style={{ fontSize: "11px", letterSpacing: "1px", color: "var(--text-muted)", textTransform: "uppercase", marginBottom: "12px" }}>
+                <div style={{ fontSize: "13.5px", color: "var(--text-secondary)", marginBottom: "12px" }}>
                   {files.length} file{files.length > 1 ? "s" : ""} queued
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -305,11 +272,7 @@ export default function Home() {
                         padding: "12px 16px", borderRadius: "10px",
                       }}>
                         <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
-                          <span className="mono" style={{
-                            fontSize: "10px", padding: "3px 8px", borderRadius: "4px",
-                            background: "rgba(79,216,196,0.1)", color: route.color,
-                            border: `1px solid ${route.color}33`, textTransform: "uppercase", flexShrink: 0,
-                          }}>
+                          <span className="file-ext">
                             {extOf(f.name)}
                           </span>
                           <span style={{ fontSize: "14px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -329,7 +292,7 @@ export default function Home() {
                   })}
                 </div>
 
-                <button onClick={analyze} className="btn-primary" style={{ marginTop: "20px" }}>
+                <button onClick={analyze} className="btn-accent btn-inline app-submit">
                   Analyze {files.length} file{files.length > 1 ? "s" : ""} →
                 </button>
               </div>
@@ -354,31 +317,33 @@ export default function Home() {
               <div className="loading-head">
                 <div className="loading-head-left">
                   <div className="blink-dot" />
-                  <span className="mono loading-label">Agents working</span>
+                  <span className="loading-label">Agents working</span>
                 </div>
                 <span className="mono loading-timer">{formatElapsed(elapsed)}</span>
               </div>
 
-              <div className="pipeline">
-                {PIPELINE.map((stage, i) => (
-                  <Fragment key={stage.key}>
-                    <div className="pipeline-node-wrap">
-                      <div className={`pipeline-node ${stage.variant}`} style={{ animationDelay: `${i * 0.5}s` }}>
-                        {stage.icon}
+              <div className="run-pipeline">
+                {PIPELINE.map((stage, i) => {
+                  // Agents with no files to read stay dim (Synthesis always runs).
+                  const idle = stage.key !== "Synthesis" && !routedCounts[stage.key];
+                  return (
+                    <Fragment key={stage.key}>
+                      {i > 0 && (
+                        <div className="hero-link" style={{ "--delay": `${(i - 0.6) * STAGE_SECONDS}s` }} />
+                      )}
+                      <div className={`hero-stage${idle ? " idle" : ""}`}>
+                        <div className="hero-node" style={{ "--delay": `${i * STAGE_SECONDS}s`, "--settle": `run-settle-${i}` }}>
+                          {stage.icon}
+                        </div>
+                        <div className="run-label">{stage.key}</div>
+                        <div className="run-sub">{stage.sub(routedCounts, files.length)}</div>
                       </div>
-                      <div className="pipeline-label mono">{stage.key}</div>
-                      <div className="pipeline-sub mono">{stage.sub(routedCounts, files.length)}</div>
-                    </div>
-                    {i < PIPELINE.length - 1 && (
-                      <div className="pipeline-track">
-                        <div className="pipeline-flow" style={{ animationDelay: `${i * 0.5}s` }} />
-                      </div>
-                    )}
-                  </Fragment>
-                ))}
+                    </Fragment>
+                  );
+                })}
               </div>
 
-              <p className="loading-footnote mono">
+              <p className="loading-footnote">
                 Large PDFs and multi-file batches can take a few minutes — feel free to keep this tab open.
               </p>
             </div>
@@ -390,10 +355,10 @@ export default function Home() {
           <div className="fade-up" style={{ paddingBottom: "60px" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px", flexWrap: "wrap", gap: "12px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <span style={{ fontSize: "20px" }}>✓</span>
+                <span style={{ fontSize: "20px", color: "var(--signal)" }}>✓</span>
                 <span style={{ fontSize: "20px", fontWeight: 700 }}>Analysis complete</span>
               </div>
-              <button onClick={reset} className="mono btn-secondary">
+              <button onClick={reset} className="btn-accent btn-compact">
                 + New analysis
               </button>
             </div>
@@ -431,12 +396,10 @@ export default function Home() {
         )}
 
         {/* ===== Footer ===== */}
-        <footer style={{ padding: "32px 0", borderTop: "1px solid var(--border-subtle)", marginTop: "40px" }}>
-          <div className="mono" style={{ fontSize: "11px", color: "var(--text-muted)", display: "flex", gap: "16px", flexWrap: "wrap" }}>
-            <span>Multi-agent · LangGraph</span>
-            <span>Multimodal · Groq + Gemini</span>
-            <span>Grounded · Cross-referenced</span>
-          </div>
+        <footer className="landing-footer">
+          <span>Multi-agent · LangGraph</span>
+          <span>Multimodal · Groq + Gemini</span>
+          <span>Grounded · Cross-referenced</span>
         </footer>
       </main>
     </div>

@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import UserMenu from "../lib/UserMenu";
+import BrandLogo from "../lib/BrandLogo";
 import { createClient } from "../lib/supabase-browser";
 
 function formatDate(iso) {
@@ -20,6 +22,16 @@ function previewOf(report) {
 }
 
 export default function History() {
+  const router = useRouter();
+
+  // Auth guard: same as the main app page.
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data }) => {
+      if (!data?.user) router.replace("/landing");
+    });
+  }, [router]);
+
   const [analyses, setAnalyses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -64,27 +76,20 @@ export default function History() {
   };
 
   return (
-    <div className="min-h-screen grid-bg">
-      <div
-        style={{
-          position: "fixed", top: "-20%", left: "50%", transform: "translateX(-50%)",
-          width: "800px", height: "400px",
-          background: "radial-gradient(ellipse, rgba(79,216,196,0.08), transparent 70%)",
-          pointerEvents: "none", zIndex: 0,
-        }}
-      />
+    <div className="landing app">
+      <div className="landing-glow" />
 
       {/* ===== Top nav ===== */}
-      <nav className="nav-bar" style={{ position: "relative", zIndex: 2 }}>
+      <nav className="nav-bar">
         <div className="nav-inner">
-          <Link href="/" className="brand" style={{ textDecoration: "none", color: "inherit" }}>
-            <span className="brand-mark">FS</span>
+          <Link href="/" className="brand" aria-label="FinSight AI" style={{ textDecoration: "none", color: "inherit" }}>
+            <BrandLogo />
             <span className="brand-word">
               FinSight<span className="brand-ai">AI</span>
             </span>
           </Link>
-          <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-            <Link href="/" className="mono nav-link">＋ New analysis</Link>
+          <div className="app-nav-actions">
+            <Link href="/" className="btn-accent btn-compact">+ New analysis</Link>
             <UserMenu />
           </div>
         </div>
@@ -92,8 +97,8 @@ export default function History() {
 
       <main style={{ position: "relative", zIndex: 1, maxWidth: "1000px", margin: "0 auto", padding: "0 clamp(16px, 5vw, 24px)" }}>
         <header style={{ padding: "48px 0 28px" }}>
-          <div className="hero-eyebrow mono">Saved analyses</div>
-          <h1 style={{ fontSize: "clamp(26px, 4vw, 36px)", fontWeight: 800, letterSpacing: "-0.8px" }}>
+          <div className="landing-eyebrow">Saved analyses</div>
+          <h1 className="landing-title" style={{ marginBottom: 0 }}>
             Analysis history
           </h1>
         </header>
@@ -117,10 +122,10 @@ export default function History() {
         {!loading && !error && analyses.length === 0 && (
           <div className="glass history-empty fade-up" style={{ borderRadius: "16px" }}>
             <p style={{ fontSize: "16px", marginBottom: "8px" }}>No saved analyses yet</p>
-            <p className="mono" style={{ fontSize: "12.5px", color: "var(--text-muted)", marginBottom: "24px" }}>
+            <p style={{ fontSize: "14px", color: "var(--text-muted)", marginBottom: "24px" }}>
               Run an analysis and it'll show up here automatically.
             </p>
-            <Link href="/" className="btn-primary" style={{ display: "inline-flex", width: "auto", padding: "12px 24px" }}>
+            <Link href="/" className="btn-accent btn-inline">
               Analyze a document →
             </Link>
           </div>
@@ -146,14 +151,14 @@ export default function History() {
                 >
                   <div className="history-card-head">
                     <div className="history-card-meta">
-                      <div className="history-date mono">
+                      <div className="history-date">
                         <span className={`history-chevron${isOpen ? " open" : ""}`}>▸</span>
                         {formatDate(a.created_at)}
                       </div>
                       {a.file_names && a.file_names.length > 0 && (
                         <div className="history-badges">
                           {a.file_names.map((name, i) => (
-                            <span key={i} className="mono history-badge">{name}</span>
+                            <span key={i} className="history-badge">{name}</span>
                           ))}
                         </div>
                       )}
@@ -161,7 +166,7 @@ export default function History() {
                     </div>
                     <button
                       onClick={(e) => handleDelete(a.id, e)}
-                      className="mono history-delete-btn"
+                      className="history-delete-btn"
                       aria-label="Delete analysis"
                     >
                       Delete
