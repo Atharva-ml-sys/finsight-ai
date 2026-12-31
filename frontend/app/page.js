@@ -7,6 +7,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import UserMenu from "./lib/UserMenu";
 import BrandLogo from "./lib/BrandLogo";
+import ThemeToggle from "./lib/ThemeToggle";
 import { IconDocument, IconData, IconVision, IconSynthesis } from "./lib/AgentIcons";
 import { createClient } from "./lib/supabase-browser";
 
@@ -188,6 +189,7 @@ export default function Home() {
               <span className="agent-indicator-short">4 agents online</span>
             </div>
             <Link href="/history" className="nav-link">History</Link>
+            <ThemeToggle />
             <UserMenu />
           </div>
         </div>

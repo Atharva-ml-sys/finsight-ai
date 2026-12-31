@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AuthCta from "./AuthCta";
 import HeroVisual from "./HeroVisual";
+import ThemeToggle from "../lib/ThemeToggle";
 import BrandLogo from "../lib/BrandLogo";
 import { IconDocument, IconData, IconVision, IconSynthesis } from "../lib/AgentIcons";
 
@@ -86,6 +87,7 @@ export default function Landing() {
             </span>
           </Link>
           <div className="landing-nav-actions">
+            <ThemeToggle />
             <AuthCta variant="nav" />
           </div>
         </div>

@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { signup } from "../auth/actions";
 import Link from "next/link";
 import BrandLogo from "../lib/BrandLogo";
+import ThemeToggle from "../lib/ThemeToggle";
 
 export default function SignupPage() {
   const [state, formAction, pending] = useActionState(signup, null);
@@ -11,6 +12,7 @@ export default function SignupPage() {
   return (
     <div className="landing auth-page">
       <div className="auth-backdrop" />
+      <ThemeToggle />
       <div className="auth-card fade-up">
         {/* Brand */}
         <div className="brand">

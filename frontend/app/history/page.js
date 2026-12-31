@@ -7,6 +7,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import UserMenu from "../lib/UserMenu";
 import BrandLogo from "../lib/BrandLogo";
+import ThemeToggle from "../lib/ThemeToggle";
 import { createClient } from "../lib/supabase-browser";
 
 function formatDate(iso) {
@@ -90,6 +91,7 @@ export default function History() {
           </Link>
           <div className="app-nav-actions">
             <Link href="/" className="btn-accent btn-compact">+ New analysis</Link>
+            <ThemeToggle />
             <UserMenu />
           </div>
         </div>
