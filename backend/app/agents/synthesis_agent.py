@@ -9,6 +9,7 @@ Grounded: only synthesizes what the specialists actually reported.
 from langchain_core.messages import SystemMessage, HumanMessage
 
 from app.services.llm import get_groq_llm
+from app.services.text_utils import to_text
 
 SYNTHESIS_AGENT_SYSTEM_PROMPT = """You are the Lead Financial Analyst Agent. Specialist agents have each analyzed \
 a different source (a document, a data table, and a chart). Your job is to combine their findings into ONE \
@@ -50,6 +51,11 @@ def run_synthesis_agent(
         A unified, structured financial report.
     """
     llm = get_groq_llm(temperature=0.3)  # slightly higher for readable prose
+
+    # Agent outputs may arrive as None or lists of content blocks
+    document_analysis = to_text(document_analysis)
+    data_analysis = to_text(data_analysis)
+    vision_analysis = to_text(vision_analysis)
 
     # Build the input from whichever sources are available
     sources = []

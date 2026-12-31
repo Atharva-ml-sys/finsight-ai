@@ -11,6 +11,7 @@ import base64
 from langchain_core.messages import SystemMessage, HumanMessage
 
 from app.services.llm import get_gemini_llm
+from app.services.text_utils import to_text
 
 VISION_AGENT_SYSTEM_PROMPT = """You are a Vision Analysis Agent, a specialist in reading financial chart images \
 (line charts, bar charts, candlestick charts, pie charts, financial graphs).
@@ -63,4 +64,5 @@ def run_vision_agent(image_path: str) -> str:
     ]
 
     response = llm.invoke(messages)
-    return response.content
+    # Gemini may return a list of content blocks instead of a string
+    return to_text(response.content)
